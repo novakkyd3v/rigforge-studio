@@ -47,7 +47,6 @@
           </div>
           <div>
             <h1 class="font-bold text-base sm:text-lg tracking-tight text-white leading-none">RigForge <span class="text-violet-400">Studio</span></h1>
-            <p class="text-[11px] text-slate-400 mt-0.5">Bancada de Montagem, Gabinete 10-Fans RGB & Teste de Vídeo</p>
           </div>
         </div>
 
@@ -199,10 +198,9 @@
           </div>
 
           <div class="flex items-center gap-1.5 flex-wrap">
-            <button type="button" data-angle-x="0.06" data-angle-y="0" class="angle-preset px-2.5 py-1 rounded-lg bg-studio-card border border-studio-border hover:border-violet-400 text-[11px] text-slate-300">Lateral Vidro</button>
-            <button type="button" data-angle-x="0.06" data-angle-y="3.14159" class="angle-preset px-2.5 py-1 rounded-lg bg-studio-card border border-studio-border hover:border-violet-400 text-[11px] text-slate-300">Lateral Filtro & Fans</button>
-            <button type="button" data-angle-x="0.06" data-angle-y="-1.5708" class="angle-preset px-2.5 py-1 rounded-lg bg-studio-card border border-studio-border hover:border-violet-400 text-[11px] text-slate-300">Traseira (I/O, GPU & PSU)</button>
-            <button type="button" data-angle-x="0.06" data-angle-y="1.5708" class="angle-preset px-2.5 py-1 rounded-lg bg-studio-card border border-studio-border hover:border-violet-400 text-[11px] text-slate-300">Frontal</button>
+            <button type="button" data-angle-x="0.06" data-angle-y="0" class="angle-preset px-2.5 py-1 rounded-lg bg-studio-card border border-studio-border hover:border-violet-400 text-[11px] text-slate-300">Lateral</button>
+            <button type="button" data-angle-x="0.06" data-angle-y="-1.5708" class="angle-preset px-2.5 py-1 rounded-lg bg-studio-card border border-studio-border hover:border-violet-400 text-[11px] text-slate-300">Frontal</button>
+            <button type="button" data-angle-x="0.06" data-angle-y="1.5708" class="angle-preset px-2.5 py-1 rounded-lg bg-studio-card border border-studio-border hover:border-violet-400 text-[11px] text-slate-300">Traseira</button>
             <button id="btn-go-to-desk" type="button" class="ml-1 px-3 py-1 rounded-lg bg-violet-600 hover:bg-violet-500 text-xs font-semibold text-white transition">
               Conectar ao Setup →
             </button>
@@ -220,7 +218,7 @@
 
             <div class="w-full flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400 z-10">
               <div class="flex items-center gap-2">
-                <span>💡 Acione o botão físico <strong>POWER</strong> no gabinete ou aqui:</span>
+                <span>💡 Acione o botão <strong>POWER</strong> aqui:</span>
                 <button id="case-physical-power-btn" type="button"
                   class="px-2.5 py-1 rounded-lg font-mono text-[10px] font-bold border transition active:scale-95 bg-slate-900 border-violet-400/60 hover:border-violet-300 text-white">
                   ⏻ POWER
@@ -290,7 +288,7 @@
         <div class="bg-studio-panel border border-studio-border rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
           <div>
             <p class="text-xs font-bold text-white">Setup de Teste & Verificação de Sinal de Vídeo</p>
-            <p class="text-[11px] text-slate-400">Pressione o botão físico <strong>POWER</strong> no gabinete para executar o POST e verificar o vídeo no monitor.</p>
+            <p class="text-[11px] text-slate-400">Pressione o botão <strong>POWER</strong> para executar o POST e verificar o vídeo no monitor.</p>
           </div>
           <button id="btn-desk-back-case" type="button" class="px-3 py-1.5 rounded-lg bg-studio-card border border-studio-border hover:border-violet-400 text-xs text-slate-300">
             ← Voltar ao Gabinete
@@ -319,7 +317,7 @@
           <div class="mt-3 pt-2.5 border-t-2 border-slate-700/80 flex flex-wrap items-center justify-between gap-2 text-xs">
             <div class="flex items-center gap-2">
               <span class="px-2 py-0.5 rounded bg-violet-500/15 text-violet-300 font-mono text-[10px] border border-violet-500/30">DISPLAYPORT ATIVO</span>
-              <span id="desk-diagnostic-summary" class="text-slate-300">Pressione o botão POWER no gabinete para iniciar o boot.</span>
+              <span id="desk-diagnostic-summary" class="text-slate-300">Pressione o botão POWER para iniciar o boot.</span>
             </div>
             <span id="desk-fps-estimate" class="font-mono font-bold text-emerald-400"></span>
           </div>
@@ -450,7 +448,7 @@
       </div>
       <div class="p-3 rounded-xl bg-studio-card border border-studio-border">
         <span class="font-mono font-bold text-rose-400">Facade — SystemBootFacade</span>
-        <p class="text-slate-300 mt-1">Simplifica e coordena a sequência de energia, POST e sinal de vídeo ao pressionar o botão físico POWER no gabinete.</p>
+        <p class="text-slate-300 mt-1">Simplifica e coordena a sequência de energia, POST e sinal de vídeo ao pressionar o botão POWER.</p>
       </div>
       <div class="p-3 rounded-xl bg-studio-card border border-studio-border">
         <span class="font-mono font-bold text-purple-400">Dependency Injection — RigForgeApp</span>

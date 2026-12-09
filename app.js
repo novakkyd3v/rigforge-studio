@@ -329,7 +329,7 @@ class WorkbenchAssemblyState extends RigLifecycleState {
 
 class InCaseOffState extends RigLifecycleState {
   constructor() {
-    super('NO_GABINETE_DESLIGADO', 'Instalado no Gabinete (Desligado)', 'Pressione o botão físico POWER no gabinete para ligar e testar o vídeo.');
+    super('NO_GABINETE_DESLIGADO', 'Instalado no Gabinete (Desligado)', 'Pressione o botão POWER para ligar e testar o vídeo.');
   }
 }
 
@@ -1153,7 +1153,7 @@ class RigForgeApp {
       }
 
       const af = this.store.airflowTestActive;
-      const mult = (this.store.slots.fans ? 1.25 : 0.85) * (fast ? 1.55 : 1);
+      const mult = (this.store.slots.fans ? 0.35 : 0.28) * (fast ? 1.08 : 1);
       const zStream = 0.46;
 
       this.three.airflowParticles.forEach(pt => {
@@ -1170,8 +1170,8 @@ class RigForgeApp {
           pt.mesh.position.set(1.56 - t * 1.25, pt.baseY, zStream);
           pt.mesh.rotation.set(0, 0, Math.PI);
         } else if (pt.zone === 'core-dissipation') {
-          pt.mesh.position.set(0.35 - t * 1.65, pt.baseY + Math.sin(t * Math.PI) * 0.22, zStream + 0.12);
-          pt.mesh.rotation.set(0, 0, Math.PI - 0.18);
+          pt.mesh.position.set(0.35 - t * 1.65, pt.baseY, zStream + 0.12);
+          pt.mesh.rotation.set(0, 0, Math.PI);
         } else if (pt.zone === 'top-exhaust') {
           pt.mesh.position.set(pt.baseX, 0.55 + t * 1.05, zStream);
           pt.mesh.rotation.set(0, 0, Math.PI / 2);
