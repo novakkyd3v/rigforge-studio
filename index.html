@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RigForge Studio — Montagem & Engenharia de Hardware</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          },
+          colors: {
+            studio: {
+              bg: '#070a10',
+              panel: '#0e131f',
+              card: '#141b2c',
+              border: '#252f47'
+            }
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-violet-500/30 selection:text-violet-200">
+
+  <header class="border-b border-studio-border bg-studio-panel/95 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-[1600px] mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-4 flex-wrap">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-violet-500 via-purple-600 to-fuchsia-600 flex items-center justify-center shadow-lg shadow-violet-500/25">
+            <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="font-bold text-base sm:text-lg tracking-tight text-white leading-none">RigForge <span class="text-violet-400">Studio</span></h1>
+            <p class="text-[11px] text-slate-400 mt-0.5">Bancada de Montagem, Gabinete 10-Fans RGB & Teste de Vídeo</p>
+          </div>
+        </div>
+
+        <nav class="flex items-center bg-studio-bg border border-studio-border rounded-xl p-1 gap-1">
+          <button id="tab-workbench" type="button"
+            class="px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-violet-500/20 text-violet-200 border border-violet-400/45">
+            <span>1. Bancada</span>
+          </button>
+          <button id="tab-case" type="button"
+            class="px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-slate-400 hover:text-slate-200">
+            <span>2. Gabinete & Airflow</span>
+            <span id="badge-case-ready" class="hidden w-2 h-2 rounded-full bg-violet-400"></span>
+          </button>
+          <button id="tab-desk" type="button"
+            class="px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-slate-400 hover:text-slate-200">
+            <span>3. Setup & Vídeo</span>
+            <span id="badge-video-live" class="hidden w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <button id="btn-sound" type="button"
+          class="px-2.5 py-1.5 rounded-lg bg-studio-card border border-studio-border hover:border-violet-400/50 text-xs font-medium text-slate-300 flex items-center gap-1.5 transition">
+          <span id="sound-icon">🔊</span>
+          <span class="hidden md:inline">Áudio</span>
+        </button>
+
+        <button id="btn-undo" type="button" disabled
+          class="px-3 py-1.5 rounded-lg bg-studio-card border border-studio-border enabled:hover:border-violet-400/60 enabled:hover:text-white disabled:opacity-40 disabled:cursor-not-allowed text-xs font-medium text-slate-300 flex items-center gap-1.5 transition">
+          <span>↶ Desfazer</span>
+          <span id="undo-count" class="font-mono text-[10px] px-1.5 rounded bg-slate-800 text-violet-300">0</span>
+        </button>
+
+        <button id="btn-redo" type="button" disabled
+          class="px-3 py-1.5 rounded-lg bg-studio-card border border-studio-border enabled:hover:border-violet-400/60 enabled:hover:text-white disabled:opacity-40 disabled:cursor-not-allowed text-xs font-medium text-slate-300 flex items-center gap-1.5 transition">
+          <span>↷ Refazer</span>
+          <span id="redo-count" class="font-mono text-[10px] px-1.5 rounded bg-slate-800 text-fuchsia-300">0</span>
+        </button>
+
+        <button id="btn-reset" type="button"
+          class="px-3 py-1.5 rounded-lg bg-studio-card border border-studio-border hover:border-rose-500/50 hover:text-rose-300 text-xs font-medium text-slate-300 transition">
+          Nova Bancada
+        </button>
+
+        <button id="btn-toggle-inspector" type="button"
+          class="px-2.5 py-1.5 rounded-lg bg-studio-card/80 border border-studio-border hover:border-violet-400/60 text-xs font-medium text-slate-400 hover:text-violet-200 flex items-center gap-1.5 transition">
+          <svg class="w-3.5 h-3.5 text-violet-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+          </svg>
+          <span>Inspetor de Arquitetura</span>
+          <span id="inspector-event-count" class="font-mono text-[10px] px-1.5 rounded bg-violet-500/20 text-violet-300">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div id="compat-alert-bar" class="hidden max-w-[1600px] w-full mx-auto px-4 pt-3">
+    <div class="rounded-xl border border-rose-500/50 bg-rose-950/45 px-4 py-2.5 flex items-center justify-between gap-3 text-xs">
+      <div class="flex items-center gap-2.5">
+        <span class="text-base">⚠️</span>
+        <span id="compat-alert-text" class="text-rose-200 font-medium">Aviso de compatibilidade</span>
+      </div>
+      <button id="btn-close-alert" type="button" class="text-rose-300 hover:text-white font-semibold px-2 py-0.5 rounded">Fechar</button>
+    </div>
+  </div>
+
+  <main class="flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+    <section class="lg:col-span-4 flex flex-col gap-3 bg-studio-panel border border-studio-border rounded-2xl p-3.5 max-h-[calc(100vh-92px)] overflow-y-auto">
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-200">Catálogo de Hardware</span>
+          <span id="compat-badge" class="text-[11px] font-mono px-2 py-0.5 rounded-md bg-violet-500/15 text-violet-300 border border-violet-500/30">
+            Passo 1: Placa-Mãe
+          </span>
+        </div>
+
+        <div id="category-tabs" class="grid grid-cols-4 gap-1.5 mb-3"></div>
+        <div id="catalog-container" class="space-y-2"></div>
+      </div>
+
+      <hr class="border-studio-border" />
+
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-200">Modificadores Acumuláveis</span>
+          <span class="text-[10px] text-slate-400">Empilháveis</span>
+        </div>
+        <div id="modifiers-container" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5"></div>
+      </div>
+
+      <hr class="border-studio-border" />
+
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-200">Estratégia de Uso</span>
+          <span class="text-[10px] text-slate-400">Carga & Equilíbrio</span>
+        </div>
+        <div id="strategy-container" class="grid grid-cols-3 gap-1.5"></div>
+      </div>
+    </section>
+
+    <section class="lg:col-span-8 flex flex-col gap-3">
+
+      <div id="view-workbench" class="flex-1 flex flex-col gap-3">
+        <div class="bg-studio-panel border border-studio-border rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span id="bench-status-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+            <div>
+              <p id="bench-status-title" class="text-xs font-bold text-white">Bancada Limpa — Aguardando Placa-Mãe</p>
+              <p id="bench-status-sub" class="text-[11px] text-slate-400">Selecione uma Placa-Mãe no catálogo à esquerda para iniciar a montagem.</p>
+            </div>
+          </div>
+
+          <button id="btn-install-into-case" type="button" disabled
+            class="px-4 py-2 rounded-xl font-semibold text-xs flex items-center gap-2 transition
+            enabled:bg-gradient-to-r enabled:from-violet-600 enabled:to-fuchsia-600 enabled:hover:from-violet-500 enabled:hover:to-fuchsia-500 enabled:text-white enabled:shadow-lg enabled:shadow-violet-500/25 enabled:active:scale-95
+            disabled:bg-slate-800/80 disabled:text-slate-500 disabled:border disabled:border-slate-700 disabled:cursor-not-allowed">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M12 5l7 7-7 7" />
+            </svg>
+            <span>Instalar no Gabinete</span>
+          </button>
+        </div>
+
+        <div class="flex-1 min-h-[450px] bg-studio-panel border border-studio-border rounded-2xl p-4 antistatic-mat flex flex-col justify-between relative overflow-hidden">
+          <div class="flex items-center justify-between text-[11px] font-mono text-slate-400 z-10">
+            <span>ESD WORKBENCH • LAYOUT ATX / mATX</span>
+            <span id="workbench-action-feedback" class="text-violet-300">Selecione uma Placa-Mãe para começar</span>
+          </div>
+
+          <div id="workbench-board-stage" class="my-auto py-2 flex items-center justify-center z-10"></div>
+
+          <div id="bench-3d-quick-actions" class="flex flex-wrap items-center justify-center gap-1.5 pb-2 z-10 empty:hidden"></div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 z-10 pt-2 border-t border-slate-800/80">
+            <div id="bench-peripheral-psu" class="rounded-xl bg-slate-950/80 border border-slate-800 px-3 py-2 flex items-center justify-between"></div>
+            <div id="bench-peripheral-fans" class="rounded-xl bg-slate-950/80 border border-slate-800 px-3 py-2 flex items-center justify-between"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="view-case" class="hidden flex-1 flex-col gap-3">
+        <div class="bg-studio-panel border border-studio-border rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold text-white">Gabinete Panorâmico 3D • 10 Fans RGB</span>
+            <span class="text-[11px] text-slate-400 hidden sm:inline">• Arraste para rotacionar em 360°</span>
+          </div>
+
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button type="button" data-angle-x="0.06" data-angle-y="0" class="angle-preset px-2.5 py-1 rounded-lg bg-studio-card border border-studio-border hover:border-violet-400 text-[11px] text-slate-300">Lateral Vidro</button>
+            <button type="button" data-angle-x="0.06" data-angle-y="3.14159" class="angle-preset px-2.5 py-1 rounded-lg bg-studio-card border border-studio-border hover:border-violet-400 text-[11px] text-slate-300">Lateral Filtro & Fans</button>
+            <button type="button" data-angle-x="0.06" data-angle-y="-1.5708" class="angle-preset px-2.5 py-1 rounded-lg bg-studio-card border border-studio-border hover:border-violet-400 text-[11px] text-slate-300">Traseira (I/O, GPU & PSU)</button>
+            <button type="button" data-angle-x="0.06" data-angle-y="1.5708" class="angle-preset px-2.5 py-1 rounded-lg bg-studio-card border border-studio-border hover:border-violet-400 text-[11px] text-slate-300">Frontal</button>
+            <button id="btn-go-to-desk" type="button" class="ml-1 px-3 py-1 rounded-lg bg-violet-600 hover:bg-violet-500 text-xs font-semibold text-white transition">
+              Conectar ao Setup →
+            </button>
+          </div>
+        </div>
+
+        <div class="flex-1 grid grid-cols-1 xl:grid-cols-12 gap-3 min-h-[475px]">
+          <div id="case-drag-area" class="xl:col-span-8 bg-studio-panel border border-studio-border rounded-2xl p-4 antistatic-mat flex flex-col items-center justify-between relative overflow-hidden cursor-grab active:cursor-grabbing">
+            <div class="w-full flex items-center justify-between text-[11px] font-mono text-slate-400 z-10">
+              <span id="case-angle-readout">Rotação: X 3° | Y 0°</span>
+              <span id="case-power-status-label" class="text-slate-400">Status: Desligado</span>
+            </div>
+
+            <div id="three-case-canvas-host" class="w-full flex-1 min-h-[340px] flex items-center justify-center relative z-10"></div>
+
+            <div class="w-full flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400 z-10">
+              <div class="flex items-center gap-2">
+                <span>💡 Acione o botão físico <strong>POWER</strong> no gabinete ou aqui:</span>
+                <button id="case-physical-power-btn" type="button"
+                  class="px-2.5 py-1 rounded-lg font-mono text-[10px] font-bold border transition active:scale-95 bg-slate-900 border-violet-400/60 hover:border-violet-300 text-white">
+                  ⏻ POWER
+                </button>
+              </div>
+              <button id="btn-back-to-workbench" type="button" class="text-violet-400 hover:underline">← Voltar à Bancada</button>
+            </div>
+          </div>
+
+          <div class="xl:col-span-4 bg-studio-panel border border-studio-border rounded-2xl p-4 flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-white">Painel de Airflow</h3>
+                <span id="airflow-badge" class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-400">Inativo</span>
+              </div>
+              <p class="text-xs text-slate-400">Simule o fluxo de ar frio e exaustão térmica no gabinete de 10 ventoinhas RGB (3 na frente/lateral, 3 no topo, 3 na base e 1 atrás).</p>
+
+              <button id="btn-test-airflow" type="button"
+                class="mt-3 w-full py-2.5 px-4 rounded-xl font-semibold text-xs flex items-center justify-center gap-2 transition
+                bg-violet-500/15 hover:bg-violet-500/25 text-violet-200 border border-violet-400/45">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                </svg>
+                <span id="btn-test-airflow-label">Testar Fluxo de Ar</span>
+              </button>
+            </div>
+
+            <div class="space-y-2 bg-studio-card border border-studio-border rounded-xl p-3 text-xs">
+              <div class="flex justify-between gap-2">
+                <span class="text-slate-400">Kit de Fans:</span>
+                <span id="af-fans-name" class="font-mono font-semibold text-white text-right truncate">Nenhum (Passivo)</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-400">Distribuição:</span>
+                <span class="font-mono text-violet-300">3 Front • 3 Top • 3 Bot • 1 Rear</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-400">Fluxo de Ar:</span>
+                <span id="af-cfm-value" class="font-mono font-bold text-violet-300">14 CFM</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-400">Ganho Térmico:</span>
+                <span id="af-delta-temp" class="font-mono font-bold text-emerald-400">0°C</span>
+              </div>
+            </div>
+
+            <div class="rounded-xl border border-slate-800 bg-slate-950/70 p-3 space-y-1.5 text-[11px]">
+              <p class="font-semibold text-slate-300">Fluxo de Ar no Gabinete:</p>
+              <div class="flex items-center gap-2 text-sky-300">
+                <span class="w-3 h-1 rounded bg-sky-400 inline-block"></span>
+                <span>Admissão frontal/vertical e inferior (3 + 3 fans)</span>
+              </div>
+              <div class="flex items-center gap-2 text-amber-300">
+                <span class="w-3 h-1 rounded bg-amber-400 inline-block"></span>
+                <span>Dissipação sobre CPU, RAM e placa de vídeo</span>
+              </div>
+              <div class="flex items-center gap-2 text-rose-400">
+                <span class="w-3 h-1 rounded bg-rose-500 inline-block"></span>
+                <span>Exaustão superior pelo filtro e traseira (3 + 1 fans)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="view-desk" class="hidden flex-1 flex-col gap-3">
+        <div class="bg-studio-panel border border-studio-border rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p class="text-xs font-bold text-white">Setup de Teste & Verificação de Sinal de Vídeo</p>
+            <p class="text-[11px] text-slate-400">Pressione o botão físico <strong>POWER</strong> no gabinete para executar o POST e verificar o vídeo no monitor.</p>
+          </div>
+          <button id="btn-desk-back-case" type="button" class="px-3 py-1.5 rounded-lg bg-studio-card border border-studio-border hover:border-violet-400 text-xs text-slate-300">
+            ← Voltar ao Gabinete
+          </button>
+        </div>
+
+        <div class="flex-1 min-h-[450px] bg-studio-panel border border-studio-border rounded-2xl p-4 antistatic-mat flex flex-col justify-between relative overflow-hidden">
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center my-auto z-10">
+            <div class="md:col-span-7 flex flex-col items-center">
+              <div id="desk-monitor-bezel" class="w-full max-w-[460px] aspect-video rounded-2xl border-4 border-slate-800 bg-slate-950 shadow-2xl overflow-hidden flex flex-col relative">
+                <div id="desk-monitor-screen" class="flex-1 p-4 flex flex-col items-center justify-center text-center transition-all duration-500"></div>
+                <div class="h-4 bg-slate-900 border-t border-slate-800 px-3 flex items-center justify-between">
+                  <span class="text-[9px] font-mono text-slate-500">PROVIEW 27" IPS 165Hz • DP 1.4</span>
+                  <span id="monitor-led" class="w-2 h-2 rounded-full bg-amber-500"></span>
+                </div>
+              </div>
+              <div class="w-10 h-6 bg-slate-800 border-x border-slate-700"></div>
+              <div class="w-36 h-2.5 rounded-full bg-slate-700 shadow-md"></div>
+            </div>
+
+            <div class="md:col-span-5 flex flex-col items-center">
+              <div id="desk-pc-unit" class="w-full max-w-[280px]"></div>
+            </div>
+          </div>
+
+          <div class="mt-3 pt-2.5 border-t-2 border-slate-700/80 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded bg-violet-500/15 text-violet-300 font-mono text-[10px] border border-violet-500/30">DISPLAYPORT ATIVO</span>
+              <span id="desk-diagnostic-summary" class="text-slate-300">Pressione o botão POWER no gabinete para iniciar o boot.</span>
+            </div>
+            <span id="desk-fps-estimate" class="font-mono font-bold text-emerald-400"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <div class="bg-studio-panel border border-studio-border rounded-2xl p-3">
+          <div class="flex items-center justify-between text-[11px] text-slate-400 mb-1">
+            <span>Consumo Estimado</span>
+            <span id="hud-watts" class="font-mono font-bold text-violet-300">0W / 0W</span>
+          </div>
+          <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+            <div id="hud-watts-bar" class="h-full bg-violet-400 transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <p id="hud-watts-note" class="text-[10px] text-slate-500 mt-1 font-mono truncate">Bancada sem carga</p>
+        </div>
+
+        <div class="bg-studio-panel border border-studio-border rounded-2xl p-3">
+          <div class="flex items-center justify-between text-[11px] text-slate-400 mb-1">
+            <span>Temperatura Carga</span>
+            <span id="hud-temp" class="font-mono font-bold text-emerald-400">26°C</span>
+          </div>
+          <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+            <div id="hud-temp-bar" class="h-full bg-emerald-400 transition-all duration-300" style="width: 15%"></div>
+          </div>
+          <p id="hud-temp-note" class="text-[10px] text-slate-500 mt-1 font-mono truncate">Ambiente em repouso</p>
+        </div>
+
+        <div class="bg-studio-panel border border-studio-border rounded-2xl p-3">
+          <div class="flex items-center justify-between text-[11px] text-slate-400 mb-1">
+            <span>Equilíbrio / Gargalo</span>
+            <span id="hud-bottleneck" class="font-mono font-bold text-fuchsia-300">—</span>
+          </div>
+          <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+            <div id="hud-bottleneck-bar" class="h-full bg-fuchsia-400 transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <p id="hud-bottleneck-note" class="text-[10px] text-slate-500 mt-1 font-mono truncate">Estratégia: Equilibrado</p>
+        </div>
+
+        <div class="bg-studio-panel border border-studio-border rounded-2xl p-3">
+          <div class="flex items-center justify-between text-[11px] text-slate-400 mb-1">
+            <span>Investimento Total</span>
+            <span id="hud-price" class="font-mono font-bold text-emerald-300">R$ 0</span>
+          </div>
+          <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+            <div id="hud-price-bar" class="h-full bg-emerald-400 transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <p id="hud-price-note" class="text-[10px] text-slate-500 mt-1 font-mono truncate">0 / 8 componentes</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <aside id="architecture-inspector-drawer"
+    class="fixed inset-y-0 right-0 z-50 w-full max-w-md bg-studio-panel border-l border-studio-border shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
+    <div class="px-4 py-3.5 border-b border-studio-border flex items-center justify-between bg-studio-bg">
+      <div>
+        <h2 class="text-sm font-bold text-white flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-violet-400 animate-ping"></span>
+          Inspetor de Arquitetura
+        </h2>
+        <p class="text-[11px] text-slate-400">Eventos em tempo real e resumo dos 9 padrões de projeto</p>
+      </div>
+      <button id="btn-close-inspector" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200">
+        Fechar ✕
+      </button>
+    </div>
+
+    <div class="px-4 pt-3 pb-2 border-b border-studio-border flex items-center gap-2">
+      <button id="insp-tab-live" type="button" class="flex-1 py-1.5 rounded-lg text-xs font-semibold bg-violet-500/20 text-violet-200 border border-violet-400/40">
+        Eventos Ao Vivo
+      </button>
+      <button id="insp-tab-map" type="button" class="flex-1 py-1.5 rounded-lg text-xs font-semibold bg-studio-card text-slate-400 border border-studio-border hover:text-white">
+        Resumo dos 9 Padrões
+      </button>
+    </div>
+
+    <div id="insp-content-live" class="flex-1 flex flex-col p-4 overflow-hidden">
+      <div class="flex items-center gap-2 mb-3">
+        <select id="inspector-filter" class="flex-1 rounded-xl bg-studio-card border border-studio-border px-2.5 py-1.5 text-xs text-slate-200">
+          <option value="ALL">Todos os 9 Padrões</option>
+          <option value="SINGLETON">Singleton (WorkbenchStore)</option>
+          <option value="FACTORY">Factory (HardwareFactory)</option>
+          <option value="DECORATOR">Decorator (BuildModifierDecorator)</option>
+          <option value="STRATEGY">Strategy (UsageStrategy)</option>
+          <option value="STATE">State (RigLifecycleState)</option>
+          <option value="COMMAND">Command (CommandHistory)</option>
+          <option value="OBSERVER">Observer (RigEventBus)</option>
+          <option value="FACADE">Facade (SystemBootFacade)</option>
+          <option value="DEPENDENCY INJECTION">Dependency Injection (RigForgeApp)</option>
+        </select>
+        <button id="btn-clear-inspector" type="button" class="px-2.5 py-1.5 rounded-xl bg-studio-card border border-studio-border text-xs text-slate-400 hover:text-white">
+          Limpar
+        </button>
+      </div>
+      <div id="inspector-log-list" class="flex-1 overflow-y-auto space-y-2 pr-1"></div>
+    </div>
+
+    <div id="insp-content-map" class="hidden flex-1 overflow-y-auto p-4 space-y-2.5 text-xs">
+      <div class="p-3 rounded-xl bg-studio-card border border-studio-border">
+        <span class="font-mono font-bold text-violet-400">Singleton — WorkbenchStore</span>
+        <p class="text-slate-300 mt-1">Garante uma instância única e centralizada do estado da bancada, slots montados, rotação 3D, airflow e energia.</p>
+      </div>
+      <div class="p-3 rounded-xl bg-studio-card border border-studio-border">
+        <span class="font-mono font-bold text-violet-400">Factory — HardwareFactory</span>
+        <p class="text-slate-300 mt-1">Cria objetos de hardware com especificações de soquete (AM4/AM5/LGA1700), memória (DDR4/DDR5), consumo, CFM e capacidade.</p>
+      </div>
+      <div class="p-3 rounded-xl bg-studio-card border border-studio-border">
+        <span class="font-mono font-bold text-fuchsia-400">Decorator — BuildModifierDecorator</span>
+        <p class="text-slate-300 mt-1">Aplica modificadores empilháveis (Perfil XMP/EXPO, Curva de Fans ARGB, Modo Silencioso/Eco, Overclock) sobre o cálculo base.</p>
+      </div>
+      <div class="p-3 rounded-xl bg-studio-card border border-studio-border">
+        <span class="font-mono font-bold text-amber-400">Strategy — UsageStrategy</span>
+        <p class="text-slate-300 mt-1">Alterna a estratégia de avaliação de equilíbrio/gargalo e desempenho entre Equilibrado, Jogos Competitivos e Render & Criação.</p>
+      </div>
+      <div class="p-3 rounded-xl bg-studio-card border border-studio-border">
+        <span class="font-mono font-bold text-emerald-400">State — RigLifecycleState</span>
+        <p class="text-slate-300 mt-1">Modela os estados do ciclo de vida: Bancada Limpa, Montagem na Bancada, No Gabinete Desligado, Vídeo Ativo e Falha de Boot.</p>
+      </div>
+      <div class="p-3 rounded-xl bg-studio-card border border-studio-border">
+        <span class="font-mono font-bold text-indigo-400">Command — CommandHistory</span>
+        <p class="text-slate-300 mt-1">Encapsula encaixe, troca, remoção e modificadores em comandos reversíveis com suporte a Desfazer (Undo) e Refazer (Redo).</p>
+      </div>
+      <div class="p-3 rounded-xl bg-studio-card border border-studio-border">
+        <span class="font-mono font-bold text-teal-400">Observer — RigEventBus</span>
+        <p class="text-slate-300 mt-1">Propaga alterações para a bancada, gabinete panorâmico 3D, painel de airflow, monitor de vídeo e inspetor de arquitetura.</p>
+      </div>
+      <div class="p-3 rounded-xl bg-studio-card border border-studio-border">
+        <span class="font-mono font-bold text-rose-400">Facade — SystemBootFacade</span>
+        <p class="text-slate-300 mt-1">Simplifica e coordena a sequência de energia, POST e sinal de vídeo ao pressionar o botão físico POWER no gabinete.</p>
+      </div>
+      <div class="p-3 rounded-xl bg-studio-card border border-studio-border">
+        <span class="font-mono font-bold text-purple-400">Dependency Injection — RigForgeApp</span>
+        <p class="text-slate-300 mt-1">Recebe Store, Factory, EventBus, CommandHistory, SystemBootFacade e AudioEngine via construtor, desacoplando a aplicação.</p>
+      </div>
+    </div>
+  </aside>
+
+  <script src="app.js"></script>
+</body>
+</html>

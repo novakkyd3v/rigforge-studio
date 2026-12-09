@@ -1,0 +1,40 @@
+body {
+background-color: #070a10;
+color: #e2e8f0;
+overflow-x: hidden;
+}
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: #0b0f18; }
+::-webkit-scrollbar-thumb { background: #2c2349; border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover { background: #523b88; }
+
+.antistatic-mat {
+background-color: #080b13;
+background-image:
+radial-gradient(circle at 50% 42%, rgba(168, 85, 247, 0.12), transparent 65%),
+linear-gradient(to right, rgba(44, 35, 73, 0.35) 1px, transparent 1px),
+linear-gradient(to bottom, rgba(44, 35, 73, 0.35) 1px, transparent 1px);
+background-size: 100% 100%, 28px 28px, 28px 28px;
+}
+
+@keyframes partSnapVertical {
+0% { opacity: 0; transform: translateY(-28px) scale(1.06); filter: brightness(1.65); }
+65% { opacity: 1; transform: translateY(2px) scale(0.99); filter: brightness(1.18); }
+100% { opacity: 1; transform: translateY(0) scale(1); filter: brightness(1); }
+}
+
+@keyframes partSlideHorizontal {
+0% { opacity: 0; transform: translateX(28px) scale(1.05); filter: brightness(1.65); }
+65% { opacity: 1; transform: translateX(-2px) scale(0.99); }
+100% { opacity: 1; transform: translateX(0) scale(1); filter: brightness(1); }
+}
+
+@keyframes partEjectOut {
+0% { opacity: 1; transform: translateY(0) scale(1); }
+100% { opacity: 0; transform: translateY(-22px) scale(0.92); filter: brightness(0.55); }
+}
+
+.anim-snap-v { animation: partSnapVertical 0.44s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.anim-slide-h { animation: partSlideHorizontal 0.44s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.anim-eject { animation: partEjectOut 0.28s ease-in forwards; }
